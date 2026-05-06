@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>text-to-diagrams · 把文字画成图</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/dist/markdown-it.min.js"></script>
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">▮</span>
+      <span class="brand-name">text-to-diagrams</span>
+    </div>
+    <div class="meta" id="meta-bar">
+      <span id="meta-status">输入 markdown,点击右下角 <kbd>生成图</kbd></span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="pane pane-input">
+      <div class="pane-head">
+        <h2>输入</h2>
+        <div class="pane-tools">
+          <button id="btn-sample" type="button" class="ghost">载入示例</button>
+          <button id="btn-clear" type="button" class="ghost">清空</button>
+        </div>
+      </div>
+      <textarea
+        id="input"
+        spellcheck="false"
+        placeholder="把要配图的 markdown 文本粘贴到这里…
+&#10;支持 17 种图表类型,planner 会自动选型并把图按锚点插到对应位置。"></textarea>
+      <div class="pane-foot">
+        <span class="char-count"><span id="char-count">0</span> 字符</span>
+        <button id="btn-generate" type="button" class="primary">生成图</button>
+      </div>
+    </section>
+
+    <section class="pane pane-preview">
+      <div class="pane-head">
+        <h2>预览</h2>
+        <div class="pane-tools">
+          <button id="btn-copy-md" type="button" class="ghost" disabled>复制 markdown</button>
+        </div>
+      </div>
+      <div id="preview" class="preview">
+        <div class="preview-empty">
+          <p>右侧将显示生成结果(原文 + 自动插入的图)。</p>
+          <p class="hint">SVG 直接内联到页面,不写盘也不缓存,刷新即清空。</p>
+        </div>
+      </div>
+      <div class="pane-foot pane-foot-stats">
+        <span id="stats" class="stats"></span>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <template id="tpl-error">
+    <div class="error-block">
+      <div class="error-title"></div>
+      <pre class="error-detail"></pre>
+    </div>
+  </template>
+</body>
+</html>

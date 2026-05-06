@@ -1,0 +1,83 @@
+<svg viewBox="0 0 1844 416" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1844" height="416" fill="#f5f4ed"/>
+  <rect width="1844" height="416" fill="url(#dots)" opacity="0.55"/>
+  <text x="922" y="28" fill="#141413" font-size="14" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" font-weight="600" text-anchor="middle" letter-spacing="0.04em">团队分工与职责分配</text>
+  <line x1="920" y1="104" x2="920" y2="134" stroke="#1B365D" stroke-width="1.4"/>
+  <line x1="292" y1="134" x2="1640" y2="134" stroke="#1B365D" stroke-width="1.4"/>
+  <line x1="292" y1="134" x2="292" y2="164" stroke="#1B365D" stroke-width="1.4"/>
+  <path d="M 287,160 L 292,164 L 297,160" fill="none" stroke="#1B365D" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="920" y1="134" x2="920" y2="164" stroke="#504e49" stroke-width="1.2"/>
+  <path d="M 915,160 L 920,164 L 925,160" fill="none" stroke="#504e49" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="1372" y1="134" x2="1372" y2="164" stroke="#504e49" stroke-width="1.2"/>
+  <path d="M 1367,160 L 1372,164 L 1377,160" fill="none" stroke="#504e49" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="1640" y1="134" x2="1640" y2="164" stroke="#504e49" stroke-width="1.2"/>
+  <path d="M 1635,160 L 1640,164 L 1645,160" fill="none" stroke="#504e49" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="292" y1="228" x2="292" y2="258" stroke="#1B365D" stroke-width="1.4"/>
+  <line x1="112" y1="258" x2="472" y2="258" stroke="#1B365D" stroke-width="1.4"/>
+  <line x1="112" y1="258" x2="112" y2="288" stroke="#504e49" stroke-width="1.2"/>
+  <path d="M 107,284 L 112,288 L 117,284" fill="none" stroke="#504e49" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="292" y1="258" x2="292" y2="288" stroke="#504e49" stroke-width="1.2"/>
+  <path d="M 287,284 L 292,288 L 297,284" fill="none" stroke="#504e49" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="472" y1="258" x2="472" y2="288" stroke="#504e49" stroke-width="1.2"/>
+  <path d="M 467,284 L 472,288 L 477,284" fill="none" stroke="#504e49" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="920" y1="228" x2="920" y2="258" stroke="#504e49" stroke-width="1.2"/>
+  <line x1="652" y1="258" x2="1192" y2="258" stroke="#504e49" stroke-width="1.2"/>
+  <line x1="652" y1="258" x2="652" y2="288" stroke="#504e49" stroke-width="1.2"/>
+  <path d="M 647,284 L 652,288 L 657,284" fill="none" stroke="#504e49" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="832" y1="258" x2="832" y2="288" stroke="#504e49" stroke-width="1.2"/>
+  <path d="M 827,284 L 832,288 L 837,284" fill="none" stroke="#504e49" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="1012" y1="258" x2="1012" y2="288" stroke="#504e49" stroke-width="1.2"/>
+  <path d="M 1007,284 L 1012,288 L 1017,284" fill="none" stroke="#504e49" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="1192" y1="258" x2="1192" y2="288" stroke="#504e49" stroke-width="1.2"/>
+  <path d="M 1187,284 L 1192,288 L 1197,284" fill="none" stroke="#504e49" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="1372" y1="228" x2="1372" y2="258" stroke="#504e49" stroke-width="1.2"/>
+  <line x1="1372" y1="258" x2="1372" y2="288" stroke="#504e49" stroke-width="1.2"/>
+  <path d="M 1367,284 L 1372,288 L 1377,284" fill="none" stroke="#504e49" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="1640" y1="228" x2="1640" y2="258" stroke="#504e49" stroke-width="1.2"/>
+  <line x1="1552" y1="258" x2="1732" y2="258" stroke="#504e49" stroke-width="1.2"/>
+  <line x1="1552" y1="258" x2="1552" y2="288" stroke="#504e49" stroke-width="1.2"/>
+  <path d="M 1547,284 L 1552,288 L 1557,284" fill="none" stroke="#504e49" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="1732" y1="258" x2="1732" y2="288" stroke="#504e49" stroke-width="1.2"/>
+  <path d="M 1727,284 L 1732,288 L 1737,284" fill="none" stroke="#504e49" stroke-width="1.5" stroke-linecap="round"/>
+  <rect x="848" y="56" width="144" height="48" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.0"/>
+  <text x="870" y="72" fill="#504e49" font-size="7" font-family="&quot;JetBrains Mono&quot;, &quot;SF Mono&quot;, Consolas, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, monospace" letter-spacing="0.15em">PROJECT</text>
+  <text x="920" y="88" fill="#141413" font-size="12" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" font-weight="600" text-anchor="middle">Agent 架构项目</text>
+  <rect x="220" y="164" width="144" height="64" rx="6" fill="#EEF2F7" stroke="#1B365D" stroke-width="1.4"/>
+  <text x="242" y="180" fill="#1B365D" font-size="7" font-family="&quot;JetBrains Mono&quot;, &quot;SF Mono&quot;, Consolas, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, monospace" letter-spacing="0.15em">TEAM</text>
+  <text x="292" y="200" fill="#141413" font-size="12" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" font-weight="600" text-anchor="middle">田丰团队</text>
+  <text x="292" y="216" fill="#1B365D" font-size="9" font-family="&quot;JetBrains Mono&quot;, &quot;SF Mono&quot;, Consolas, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, monospace" text-anchor="middle">框架搭建</text>
+  <rect x="40" y="288" width="144" height="32" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.0"/>
+  <text x="112" y="308" fill="#141413" font-size="12" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" font-weight="600" text-anchor="middle">Master Agent</text>
+  <rect x="220" y="288" width="144" height="32" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.0"/>
+  <text x="292" y="308" fill="#141413" font-size="12" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" font-weight="600" text-anchor="middle">Worker Agent (Sandbox)</text>
+  <rect x="400" y="288" width="144" height="32" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.0"/>
+  <text x="472" y="308" fill="#141413" font-size="12" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" font-weight="600" text-anchor="middle">Task Manager</text>
+  <rect x="848" y="164" width="144" height="64" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.0"/>
+  <text x="870" y="180" fill="#504e49" font-size="7" font-family="&quot;JetBrains Mono&quot;, &quot;SF Mono&quot;, Consolas, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, monospace" letter-spacing="0.15em">MEMBER</text>
+  <text x="920" y="200" fill="#141413" font-size="12" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" font-weight="600" text-anchor="middle">李振</text>
+  <text x="920" y="216" fill="#504e49" font-size="9" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" text-anchor="middle">Context·MD·Summary</text>
+  <rect x="580" y="288" width="144" height="32" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.0"/>
+  <text x="652" y="308" fill="#141413" font-size="12" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" font-weight="600" text-anchor="middle">Context 梳理</text>
+  <rect x="760" y="288" width="144" height="32" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.0"/>
+  <text x="832" y="308" fill="#141413" font-size="12" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" font-weight="600" text-anchor="middle">MD 生成</text>
+  <rect x="940" y="288" width="144" height="32" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.0"/>
+  <text x="1012" y="308" fill="#141413" font-size="12" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" font-weight="600" text-anchor="middle">Summary+Ask</text>
+  <rect x="1120" y="288" width="144" height="32" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.0"/>
+  <text x="1192" y="308" fill="#141413" font-size="12" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" font-weight="600" text-anchor="middle">Web Search</text>
+  <rect x="1300" y="164" width="144" height="64" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.0"/>
+  <text x="1322" y="180" fill="#504e49" font-size="7" font-family="&quot;JetBrains Mono&quot;, &quot;SF Mono&quot;, Consolas, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, monospace" letter-spacing="0.15em">MEMBER</text>
+  <text x="1372" y="200" fill="#141413" font-size="12" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" font-weight="600" text-anchor="middle">李坤</text>
+  <text x="1372" y="216" fill="#504e49" font-size="9" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" text-anchor="middle">检索</text>
+  <rect x="1300" y="288" width="144" height="32" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.0"/>
+  <text x="1372" y="308" fill="#141413" font-size="12" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" font-weight="600" text-anchor="middle">检索模块</text>
+  <rect x="1568" y="164" width="144" height="64" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.0"/>
+  <text x="1590" y="180" fill="#504e49" font-size="7" font-family="&quot;JetBrains Mono&quot;, &quot;SF Mono&quot;, Consolas, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, monospace" letter-spacing="0.15em">GROUP</text>
+  <text x="1640" y="204" fill="#141413" font-size="12" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" font-weight="600" text-anchor="middle">垂直领域</text>
+  <rect x="1480" y="288" width="144" height="64" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.0"/>
+  <text x="1552" y="318" fill="#141413" font-size="12" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" font-weight="600" text-anchor="middle">满少晨</text>
+  <text x="1552" y="334" fill="#504e49" font-size="9" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" text-anchor="middle">法律方向</text>
+  <rect x="1660" y="288" width="144" height="64" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.0"/>
+  <text x="1732" y="318" fill="#141413" font-size="12" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" font-weight="600" text-anchor="middle">Tony</text>
+  <text x="1732" y="334" fill="#504e49" font-size="9" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" text-anchor="middle">咨询方向</text>
+  <text x="922" y="396" fill="#6b6a64" font-size="9" font-family="Charter, Georgia, Palatino, &quot;TsangerJinKai02&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif CJK SC&quot;, &quot;Songti SC&quot;, serif" text-anchor="middle">田丰团队承担框架搭建,是其他工作的前置依赖。</text>
+</svg>
