@@ -5,7 +5,7 @@ Markdown 文本输入,输出**带 SVG 引用的 markdown** + 一组独立的 SVG
 是 [productivity-toolkit/plugins/text-to-diagrams](../productivity-toolkit/plugins/text-to-diagrams) Claude Skill 的 Python 版本,可直接嵌业务调用。
 
 > **Web 版** — 项目自带 FastAPI 服务 + 两栏前端(输入 / 预览),Docker 一键部署。
-> `docker compose up -d --build`,浏览器打开 <http://127.0.0.1:8011> 即可。
+> `docker-compose up -d --build`,浏览器打开 <http://127.0.0.1:8011> 即可。
 > 详见下文 Web 章节与架构文档 [`docs/web-architecture.md`](docs/web-architecture.md)。
 
 ## 流程
@@ -605,7 +605,7 @@ uv run uvicorn server.app:app --reload --port 8011
 ```bash
 cp .env.example .env
 # 编辑 .env,至少填 OPENAI_API_KEY
-docker compose up -d --build
+docker-compose up -d --build
 # 浏览器:http://127.0.0.1:8011
 ```
 
