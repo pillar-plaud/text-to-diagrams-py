@@ -179,17 +179,17 @@ preview.innerHTML = md.render(response.markdown);
 uv sync --extra web
 export OPENAI_API_KEY=...
 export OPENAI_BASE_URL=https://...   # 可选
-uv run uvicorn server.app:app --reload --port 8000
-# 浏览器打开 http://127.0.0.1:8000
+uv run uvicorn server.app:app --reload --port 8011
+# 浏览器打开 http://127.0.0.1:8011
 ```
 
-没有 uv 时回退:`pip install -e '.[web]'` + `uvicorn server.app:app --reload --port 8000`。
+没有 uv 时回退:`pip install -e '.[web]'` + `uvicorn server.app:app --reload --port 8011`。
 
 ### Docker
 
 ```bash
 docker build -t text-to-diagrams-web .
-docker run --rm -p 8000:8000 \
+docker run --rm -p 8011:8011 \
   -e OPENAI_API_KEY=$OPENAI_API_KEY \
   -e OPENAI_BASE_URL=$OPENAI_BASE_URL \
   text-to-diagrams-web

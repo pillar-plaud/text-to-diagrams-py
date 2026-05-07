@@ -108,7 +108,7 @@ MAX_INPUT_CHARS = 60000
 
 # 监听地址 / 端口(uvicorn 启动时被 CMD 显式覆盖,这里仅作记录)
 LISTEN_HOST = "0.0.0.0"
-LISTEN_PORT = 8000
+LISTEN_PORT = 8011
 
 # 静态资源目录
 STATIC_DIR = Path(__file__).resolve().parent / "static"

@@ -26,12 +26,12 @@ RUN useradd --system --uid 1000 --shell /usr/sbin/nologin app \
     && chown -R app:app /app
 USER app
 
-EXPOSE 8000
+EXPOSE 8011
 
 # 健康检查由 docker-compose 配,这里给个默认
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD python -c "import urllib.request,sys;\
-sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=3).status==200 else 1)" \
+sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8011/api/health',timeout=3).status==200 else 1)" \
   || exit 1
 
-CMD ["uvicorn", "server.app:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "server.app:app", "--host", "0.0.0.0", "--port", "8011"]

@@ -5,7 +5,7 @@ Markdown 文本输入,输出**带 SVG 引用的 markdown** + 一组独立的 SVG
 是 [productivity-toolkit/plugins/text-to-diagrams](../productivity-toolkit/plugins/text-to-diagrams) Claude Skill 的 Python 版本,可直接嵌业务调用。
 
 > **Web 版** — 项目自带 FastAPI 服务 + 两栏前端(输入 / 预览),Docker 一键部署。
-> `docker compose up -d --build`,浏览器打开 <http://127.0.0.1:8000> 即可。
+> `docker compose up -d --build`,浏览器打开 <http://127.0.0.1:8011> 即可。
 > 详见下文 Web 章节与架构文档 [`docs/web-architecture.md`](docs/web-architecture.md)。
 
 ## 流程
@@ -592,11 +592,11 @@ donut chart 工作在**极坐标**(角度 + 半径),公式 `outer_x = cx + R × 
 uv sync --extra web                                # 装库本身 + fastapi + uvicorn
 export OPENAI_API_KEY=sk-...
 export OPENAI_BASE_URL=https://...                 # 用 LiteLLM / Azure 等代理时设置
-uv run uvicorn server.app:app --reload --port 8000
-# 浏览器:http://127.0.0.1:8000
+uv run uvicorn server.app:app --reload --port 8011
+# 浏览器:http://127.0.0.1:8011
 ```
 
-> 没有 uv 的话:`pip install -e '.[web]'` + `uvicorn server.app:app --reload --port 8000` 也行。
+> 没有 uv 的话:`pip install -e '.[web]'` + `uvicorn server.app:app --reload --port 8011` 也行。
 >
 > 模型名 / 并发 / 超时等参数在 [`server/app.py`](server/app.py) 顶部以常量形式定义,改这些直接编辑该文件即可,不通过 env 注入。
 
@@ -606,7 +606,7 @@ uv run uvicorn server.app:app --reload --port 8000
 cp .env.example .env
 # 编辑 .env,至少填 OPENAI_API_KEY
 docker compose up -d --build
-# 浏览器:http://127.0.0.1:8000
+# 浏览器:http://127.0.0.1:8011
 ```
 
 镜像基于 `python:3.11-slim`,在镜像内部用 `pip install .[web]` 把库 + fastapi + uvicorn 一次装齐(容器里不需要 uv,直接用 pip 更轻)。单进程同源托管前端,**不挂 nginx**;凭证从容器 env 读,**不进镜像**。
@@ -649,7 +649,7 @@ docker compose up -d --build
 | `MAX_CONCURRENCY` | `8` | LLM 路径并发上限 |
 | `REQUEST_TIMEOUT` | `300.0` | 单次 LLM 调用超时(秒,= 5 min) |
 | `MAX_INPUT_CHARS` | `60000` | 单次请求 markdown 字符上限 |
-| `LISTEN_PORT` | `8000` | 监听端口(docker-compose 也对外映射 8000) |
+| `LISTEN_PORT` | `8011` | 监听端口(docker-compose 也对外映射 8011) |
 
 ## 已实现
 
