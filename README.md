@@ -252,6 +252,234 @@ architecture, flowchart, sequence, er, quadrant, pyramid, bar-chart, line-chart,
 
 LLM 在规划阶段从这 17 种里选,每种都有对应的 SVG 模板(打包在 `data/templates/`)。
 
+## 总结图(Summary Infographic)— 实验特性
+
+> 与上面的"分点配图"模式**并列、可插拔**的第二种产物形态。同一份输入文本,可以选择只跑分点、只跑总结图,或两者都要。删除 `summary/` 子包 + 三处入口注册即可整体下线,主流程一行不变。
+
+### 动机
+
+17 种图擅长"跟随文本结构、子区块配图",但对于**会议纪要、面试评估、医疗病例、案件分析**这类结论先行型短文,读者更想要一张**一图看完全部**:核心判断、因果、对比、行动项一屏交付,代替阅读散文。两种产物的差异:
+
+| 维度 | 分点配图(diagrams) | 总结图(summary) |
+| --- | --- | --- |
+| 粒度 | 跟随文本结构,每张图聚焦子主题 | 整篇文本一张图,结论先行 |
+| 输出 | SVG,锚点插入到 markdown 章节内 | Standalone HTML(完整 `<!DOCTYPE html>`),独立产物 |
+| 数量 | 同一篇 5–10 张 | 永远 1 张 |
+| LLM 调用 | planner 1 + renderer N | 抽取 1 次,**渲染零 LLM** |
+| 布局 | native 公式/算法 · llm 改 SVG 模板 | 纯 Python 拼 HTML+CSS,token 驱动 |
+
+### 设计原则
+
+抽自 [`docs/summary_to_infographic_guide.md`](docs/summary_to_infographic_guide.md)(设计指南正文,会被注入 planner system prompt 作为单一事实来源):
+
+1. **拆原语**:任何"总结型文本"99% 由 8 种信息原语组成 —— verdict / causal-chain / comparison / pipeline / timeline / metrics / deferred / action-items。
+2. **按注意力金字塔布局**(不是按文本叙述顺序):verdict 顶部 → 主体 → deferred 弱化 → action items 收尾。读者扫图眼动是自上而下、由强到弱。
+3. **统一 design token**:语义色 4 档(positive/warning/danger/info)用于状态判断;分类色最多 4 种用于实体追踪;字号 4 档,字重只用 400/500,间距走 8 的倍数。
+4. **消除图表垃圾**:无 3D / 渐变 / 阴影 / emoji / box-shadow,克制即美。
+5. **替读者下判断**(关键反模式):对比必须有 `WIN` 徽章,因果链末端用警示色,行动项**按 owner 分组**(不是按时间排序)。
+6. **导出稳定性**:颜色全部硬编码,字体走 `-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif` fallback 链,`<meta charset="UTF-8">` + 移动端 `@media (max-width: 600px)`,纯 HTML+CSS 无 JS,任何浏览器/截图/转 PDF 都稳。
+
+### Summary 流程
+
+```text
+markdown text
+   ↓ summary planner   1 次 LLM 调用,structured output → SummarySpec
+   ↓ summary renderer  纯 Python 拼 HTML+CSS,token 驱动,零 LLM
+standalone HTML(单文件,内联 CSS,无 JS)
+```
+
+不需要 outline 解析(没有锚点要插入),不需要 N 张并发(永远 1 张)。整条管线比 17 种图轻得多。
+
+### Summary 数据模型
+
+`SummarySpec` 是 LLM 抽取的"原语集合 + 必要属性",**不含任何视觉决策**(颜色/位置/尺寸由 renderer 决定):
+
+```python
+class SummarySpec(BaseModel):
+    page_title: str
+    page_subtitle: str | None = None
+    verdict: VerdictBlock                    # 必填,缺它管线降级跳过
+    body: list[BodyBlock] = []               # 0..N: causal_chain | comparison | pipeline | timeline | metrics
+    deferred: list[DeferredBlock] = []
+    actions: ActionItemsBlock | None = None  # owner-grouped,不接受扁平列表
+    roles: list[Role] | None = None          # pipeline / actions 里出现的角色,做图例 + 配色
+```
+
+8 种 block 的渲染对照:
+
+| Block | 关键字段 | 渲染范式 |
+| --- | --- | --- |
+| `VerdictBlock` | `tag`(DECISION/RESULT/...)、`title`、`subtitle`、`tone`(info/positive/warning/danger) | 页首横条,大字号 + 状态色背景 |
+| `CausalChainBlock` | `steps[].text` + `is_warning` | 垂直链式卡片 + 向下箭头,末端节点琥珀色 |
+| `ComparisonBlock` | `options`、`winner_id` *(必填)*、`note` | 并排卡片,WIN 徽章 + 描边加粗,落选 `opacity: 0.65` |
+| `PipelineBlock` | `roles[]`、`bottleneck_id` | 横向 pipeline,瓶颈节点贴"阻塞点"徽章 |
+| `TimelineBlock` | `phases[]`(date + summary) | 横向阶段轴 |
+| `MetricsBlock` | `items[](label/value/status)` | `grid-template-columns: repeat(auto-fit, minmax(180px,1fr))` |
+| `DeferredBlock` | `title`、`body` | 虚线边 + DEFERRED 徽章 + `opacity: 0.85` |
+| `ActionItemsBlock` | `groups: list[OwnerGroup(owner, color_id, items)]` | **强制 owner 分组**,每组顶部 `border-top: 2px solid {owner-color}` |
+
+`Role` 持有 `name` + `color_id`(枚举:`cat-1` 紫 / `cat-2` 青绿 / `cat-3` 珊瑚 / `cat-4` 琥珀)。Planner 收集出现在 pipeline + actions 里的所有角色,**总数 ≤ 4**(超过先反馈让 LLM 合并,再失败抛 `SummaryPlanningError`)。
+
+### Summary Planner — 1 次 LLM 调用
+
+输入:源 markdown 全文 + style token。
+
+输出:`SummarySpec` JSON,通过 OpenAI structured output(`response_format={"type":"json_schema","strict":false}`)约束;Pydantic 客户端做最终校验。
+
+system prompt 内容:
+
+- 把 [`docs/summary_to_infographic_guide.md`](docs/summary_to_infographic_guide.md) 整段注入(8 原语定义 + 布局优先级 + 反模式速查 + 颜色三原则)
+- 8 种 block 的 schema 描述
+- 硬约束:
+  - `ComparisonBlock.winner_id` 必填,且必须命中 `options[].id` 之一
+  - `ActionItemsBlock.groups` 至少 1 组,每组 `items` 至少 1 条
+  - `roles` 总数 ≤ 4
+  - 文本无明确结论时返回 `verdict=null`,管线层据此降级
+
+planner system prompt 与 17 种图的 planner 是**两套独立 prompt**,不互相污染、不共享缓存。
+
+### Summary Renderer — 纯 Python,零 LLM
+
+每个 block 一个 `render(block, ctx) -> str` 函数,返回 HTML 片段。顶层 `render_summary(spec) -> str`:
+
+1. 拼完整文档骨架(`<!DOCTYPE html>` + `<html lang>` + `<head>` 含 charset/viewport/title + `<style>` token + `<body>`)
+2. 按注意力优先级顺序拼 block:`page header → verdict → legend(若 roles 非空)→ body grid → deferred → actions`
+3. body grid 自动布局策略:
+   - 1 个 block:`grid-template-columns: 1fr`
+   - 2 个窄 block(causal_chain / comparison / metrics)并排:`minmax(0,1fr) minmax(0,1.3fr)`
+   - 任何 wide block(pipeline / timeline)`grid-column: 1 / -1` 跨整行
+4. `@media (max-width: 600px)` 全部退化成单列、`pipeline-arrow { transform: rotate(90deg); }`
+
+renderer **不依赖外部 CSS 变量**,所有 token 在 `<style>:root { ... }</style>` 里硬编码,单文件离开任何环境都能打开。也不复用 17 种图的 `style/tokens.py`(那套是 SVG 颜色 token,这里需要 HTML/CSS 的语义色 + 分类色,**两套并列共存,改各自不互相影响**)。
+
+### 公开 API(与 `generate_diagrams` 并列)
+
+```python
+from text_to_diagrams import generate_summary, SummaryConfig
+
+result = await generate_summary(
+    text=source_md,
+    output_dir="out/",                     # None = 不写盘,只返回 result.html_content
+    output_basename="report",              # 写出 out/report-summary.html
+    config=SummaryConfig(
+        model="gpt-5.5",                   # 单次 LLM 抽取,选 reasoning 模型更稳
+        request_timeout=60.0,
+        on_progress=lambda msg: print(msg),
+    ),
+)
+
+result.html_content          # str,完整 standalone HTML
+result.html_path             # Path | None
+result.spec                  # SummarySpec — 抽取结果,可审计
+result.usage.total_tokens
+result.duration_seconds
+result.skipped               # bool,True = LLM 判定文本不适合总结图(无 verdict)
+result.skip_reason           # str | None
+```
+
+同步版本 `generate_summary_sync(...)`,不接受 `api_key` / `base_url` 参数(与 `generate_diagrams` 一致,凭证从 env 读)。
+
+### Summary 输出产物
+
+```text
+out/
+├── report.md                # 17 种图模式产物(可选)
+├── report/...               # SVG 文件夹(可选)
+└── report-summary.html      # 总结图,单文件 standalone,可直接浏览器打开 / 截图 / 转 PDF / 邮件附件
+```
+
+### 可插拔性的实现保证
+
+整个特性挂在三个明确的边界上,删除任意一个即把它从对应入口下线:
+
+1. **物理隔离**:全部代码在 `src/text_to_diagrams/summary/` 子包内。删掉这个目录 + `__init__.py` 里两行 export,库侧 17 种图一行不变。
+2. **HTTP API 开关**(server 侧):`POST /api/generate` 加可选字段 `mode: "diagrams" | "summary" | "both" = "diagrams"`,默认与现状完全兼容:
+   - `mode="diagrams"`(默认):走原 pipeline,响应不含 `summary_html`
+   - `mode="summary"`:**只**调 `generate_summary`,响应只含 `summary_html` + `spec` + `usage`
+   - `mode="both"`:`asyncio.gather` 并发跑两条管线,响应同时含 `markdown` 和 `summary_html`
+3. **前端开关**:输入区上方加一个 segmented control(`分点配图 / 总结图 / 两者`),状态本地 `localStorage` 持久化。前端组件独立,不动现有 markdown 预览逻辑。预览区在选中"总结图"或"两者"时,用 `<iframe sandbox="allow-same-origin" srcdoc="...">` 渲染 standalone HTML,**用 iframe 边界隔离 CSS 作用域**,避免总结图的 `:root { ... }` token 污染外层应用样式。
+
+### Summary 失败语义
+
+| 情况 | 处理 |
+| --- | --- |
+| Planner 返回 `verdict=null` | 不抛错,`result.skipped=True` + `skip_reason`,调用方决定降级(web 端可自动回退 17 种图模式) |
+| `roles` > 4 | 重试 1 次 prompt 让 LLM 合并角色;再失败抛 `SummaryPlanningError` |
+| `ComparisonBlock.winner_id` 缺失或不命中 | 反馈重试 1 次;再失败抛 `SummaryPlanningError` |
+| `ActionItemsBlock` 给了扁平列表(无 owner 分组) | Pydantic 校验直接拒,反馈重试 1 次;再失败抛 `SummaryPlanningError` |
+| Renderer 异常 | 理论上不会(纯 Python 模板)。一旦发生不静默吞,向上抛 `SummaryRenderingError` |
+
+异常类层级:
+
+```text
+TextToDiagramsError
+├── PlanningError
+│   └── SummaryPlanningError       # ← 新增
+├── RenderingError
+│   ├── SvgValidationError
+│   └── SummaryRenderingError      # ← 新增
+└── AssemblyError
+```
+
+### 文件结构(新增部分)
+
+```text
+src/text_to_diagrams/
+├── ... (现有文件全部保持不变)
+└── summary/                        ← 新增子包,可整体删除
+    ├── __init__.py                 # export generate_summary / SummarySpec / SummaryConfig
+    ├── api.py                      # generate_summary / generate_summary_sync
+    ├── pipeline.py                 # 1 LLM 调用 → render
+    ├── models.py                   # SummarySpec + 8 种 Block + Role + SummaryConfig/Result
+    ├── exceptions.py               # SummaryPlanningError / SummaryRenderingError
+    ├── planning/
+    │   ├── planner.py              # LLM 抽取 + Pydantic 校验 + 角色数量校验 + 反馈重试
+    │   └── prompts.py              # system/user prompt 拼装
+    ├── rendering/
+    │   ├── document.py             # 顶层模板 + <style> token 注入 + 文档骨架
+    │   ├── layout.py               # body grid 自动布局策略(1/2/3+ 块、wide block 跨整行)
+    │   └── blocks/
+    │       ├── verdict.py
+    │       ├── causal_chain.py
+    │       ├── comparison.py
+    │       ├── pipeline.py
+    │       ├── timeline.py
+    │       ├── metrics.py
+    │       ├── deferred.py
+    │       └── action_items.py
+    └── data/
+        └── summary-design.md       # 设计指南正文(从 docs/ 同步),注入 planner system prompt
+
+docs/
+└── summary_to_infographic_guide.md # 设计指南源文件(也是 README 引用的 single source of truth)
+```
+
+server 侧改动(三处,可逆):
+
+```text
+server/app.py                       # 加 mode 字段处理 + 可选 summary 路由分支
+server/static/index.html            # 加模式切换 segmented control
+server/static/app.js                # mode 状态管理 + iframe 渲染 summary_html
+```
+
+### 测试策略(纯离线,毫秒级)
+
+```text
+tests/unit/test_summary_models.py    # SummarySpec 校验:winner_id 命中、roles ≤ 4、actions 必须分组
+tests/unit/test_summary_renderer.py  # 8 个 block 各自的 HTML 片段(snapshot,断言关键 class / 文本)
+tests/unit/test_summary_layout.py    # 顶层布局:1/2/3 块的 grid 列数、wide block 跨整行、移动端 media query 存在
+```
+
+不调 LLM,跑过即说明:模型层 + 渲染层 + 布局层都按 token 走,导出稳定。CI 里加进现有"离线测试"行列。
+
+### 实现里程碑(非阻塞)
+
+1. **M1 库内可跑**:`summary/` 子包 + `generate_summary` API + 8 个 block 渲染器 + 离线测试
+2. **M2 web 集成**:`/api/generate` 加 `mode` 字段 + 前端 segmented control + iframe 预览
+3. **M3 体验打磨**:`mode="both"` 下两条管线并发跑、错误降级文案、移动端样式回退验证
+
+每个 milestone 都是可独立合并的小 PR,不需要一次性全做完。
+
 ## 项目结构
 
 ```text
@@ -435,3 +663,12 @@ docker compose up -d --build
 - 并发渲染:native 走线程池(不阻塞 event loop),LLM 走 Semaphore 限流,单图失败隔离
 - Markdown 锚点 ID 精确插入,失败图保留 HTML 注释占位
 - usage / 错误 / 时长聚合返回
+- **总结图模式(Summary Infographic)**:与 17 种图并列、可插拔
+  - `generate_summary` 公开 API(`async` + `_sync` 包装),与 `generate_diagrams` 调用风格一致
+  - 8 种信息原语模型 + 强校验(winner_id 必填、actions 必须 owner 分组、roles ≤ 4、role_id 引用必须命中)
+  - 1 次 LLM 调用 → Pydantic 校验失败反馈重试 1 次
+  - 纯 Python HTML 渲染器,token 驱动(`tokens.py`),**零 LLM 渲染**;输出 standalone `<!DOCTYPE html>`,可直接浏览器打开 / 截图 / 转 PDF
+  - 自动布局策略(`layout.py`):narrow block 两两并排、wide block 跨整行、移动端 media query 退化为单列
+  - HTTP `mode` 字段:`diagrams`(默认,与原行为兼容)/ `summary` / `both`(并发跑两条管线)
+  - 前端 segmented control 切模式 + `<iframe sandbox srcdoc>` 隔离样式作用域
+  - 31 个新增离线测试覆盖模型 / 渲染器 / 布局,毫秒级跑完;无 LLM 凭证时自动跳过 LLM 路径

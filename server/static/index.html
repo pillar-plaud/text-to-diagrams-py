@@ -24,6 +24,11 @@
       <div class="pane-head">
         <h2>输入</h2>
         <div class="pane-tools">
+          <div class="mode-switch" role="tablist" aria-label="生成模式">
+            <button type="button" class="mode-opt is-on" data-mode="diagrams" role="tab">分点配图</button>
+            <button type="button" class="mode-opt" data-mode="summary" role="tab">总结图</button>
+            <button type="button" class="mode-opt" data-mode="both" role="tab">两者</button>
+          </div>
           <button id="btn-sample" type="button" class="ghost">载入示例</button>
           <button id="btn-clear" type="button" class="ghost">清空</button>
         </div>
@@ -32,7 +37,8 @@
         id="input"
         spellcheck="false"
         placeholder="把要配图的 markdown 文本粘贴到这里…
-&#10;支持 17 种图表类型,planner 会自动选型并把图按锚点插到对应位置。"></textarea>
+&#10;分点配图:支持 17 种图表类型,planner 自动选型并按锚点插入。
+总结图:整篇一张 standalone HTML,结论先行,代替阅读散文。"></textarea>
       <div class="pane-foot">
         <span class="char-count"><span id="char-count">0</span> 字符</span>
         <button id="btn-generate" type="button" class="primary">生成图</button>
@@ -48,8 +54,8 @@
       </div>
       <div id="preview" class="preview">
         <div class="preview-empty">
-          <p>右侧将显示生成结果(原文 + 自动插入的图)。</p>
-          <p class="hint">SVG 直接内联到页面,不写盘也不缓存,刷新即清空。</p>
+          <p>右侧将显示生成结果。</p>
+          <p class="hint">分点配图:原文 + 内联 SVG。总结图:standalone HTML,iframe 隔离样式。刷新即清空。</p>
         </div>
       </div>
       <div class="pane-foot pane-foot-stats">

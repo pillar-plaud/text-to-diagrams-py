@@ -64,14 +64,23 @@ def _load_dotenv_if_present() -> None:
 _load_dotenv_if_present()
 
 
+import asyncio  # noqa: E402
+
 from fastapi import FastAPI, HTTPException  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
-from text_to_diagrams import GenerationConfig, generate_diagrams  # noqa: E402
+from text_to_diagrams import (  # noqa: E402
+    GenerationConfig,
+    SummaryConfig,
+    generate_diagrams,
+    generate_summary,
+)
 from text_to_diagrams.exceptions import PlanningError, TextToDiagramsError  # noqa: E402
 from text_to_diagrams.models import RenderError  # noqa: E402
+from text_to_diagrams.summary.exceptions import SummaryPlanningError  # noqa: E402
+from text_to_diagrams.summary.models import SummaryMode  # noqa: E402
 from text_to_diagrams.web_inline import inline_svgs_into_markdown  # noqa: E402
 
 # ------------------------ 配置(代码常量,要改请直接编辑这里)------------------------
@@ -109,6 +118,10 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 class GenerateRequest(BaseModel):
     text: str = Field(..., description="markdown 源文本")
+    mode: SummaryMode = Field(
+        default=SummaryMode.diagrams,
+        description="diagrams=分点配图(默认,与原行为兼容)/ summary=只生成总结图 / both=两者并发",
+    )
 
 
 class DiagramSummary(BaseModel):
@@ -134,9 +147,20 @@ class UsageSummary(BaseModel):
 
 
 class GenerateResponse(BaseModel):
-    markdown: str = Field(..., description="带内联 <svg> 的最终 markdown")
-    plan: PlanSummary
-    errors: list[RenderError]
+    """统一返回结构。三种 mode 下不同字段会被填充:
+
+    - diagrams: markdown / plan / errors 有值,summary_html / summary_skipped 为 null/false
+    - summary:  summary_html / summary_skipped 有值,markdown 为空,plan/diagrams 为 null
+    - both:     都有值
+    """
+
+    mode: SummaryMode
+    markdown: str = Field(default="", description="带内联 <svg> 的最终 markdown(diagrams/both 模式)")
+    plan: PlanSummary | None = None
+    errors: list[RenderError] = Field(default_factory=list)
+    summary_html: str = Field(default="", description="standalone HTML 总结图(summary/both 模式)")
+    summary_skipped: bool = Field(default=False, description="LLM 判断文本不适合做总结图")
+    summary_skip_reason: str | None = None
     usage: UsageSummary
     duration_seconds: float
 
@@ -158,6 +182,63 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+async def _run_diagrams(text: str):
+    """跑分点配图管线,返回 (markdown_inline, plan_summary, errors, usage, duration)。
+    任何异常向上抛(由调用方统一映射 HTTP 状态)。"""
+    result = await generate_diagrams(
+        text=text,
+        output_dir=None,
+        output_basename="figure",
+        config=GenerationConfig(
+            model=LLM_MODEL,
+            planner_model=PLANNER_MODEL,
+            max_concurrency=MAX_CONCURRENCY,
+            request_timeout=REQUEST_TIMEOUT,
+        ),
+    )
+    markdown_inline = inline_svgs_into_markdown(
+        markdown=result.markdown_content,
+        svgs=result.svgs,
+        errors=result.errors,
+    )
+    plan_summary = PlanSummary(
+        page_title=result.plan.page_title,
+        rationale=result.plan.rationale,
+        diagrams=[
+            DiagramSummary(
+                figure_idx=i + 1,
+                type=d.type.value,
+                title=d.title,
+                caption=d.caption,
+                anchor_kind=d.anchor.kind.value,
+                anchor_target=d.anchor.section_id or d.anchor.paragraph_id,
+            )
+            for i, d in enumerate(result.plan.diagrams)
+        ],
+    )
+    return markdown_inline, plan_summary, result.errors, result.usage, result.duration_seconds
+
+
+async def _run_summary(text: str):
+    """跑总结图管线,返回 (html, skipped, skip_reason, usage, duration)。"""
+    result = await generate_summary(
+        text=text,
+        output_dir=None,
+        output_basename="output",
+        config=SummaryConfig(
+            model=PLANNER_MODEL,  # 总结图也是 reasoning 任务,共用 planner 模型更稳
+            request_timeout=REQUEST_TIMEOUT,
+        ),
+    )
+    return (
+        result.html_content,
+        result.skipped,
+        result.skip_reason,
+        result.usage,
+        result.duration_seconds,
+    )
+
+
 @app.post("/api/generate", response_model=GenerateResponse)
 async def generate(req: GenerateRequest) -> GenerateResponse:
     text = (req.text or "").strip()
@@ -175,20 +256,61 @@ async def generate(req: GenerateRequest) -> GenerateResponse:
             detail="服务端未配置 OPENAI_API_KEY,无法调用 LLM",
         )
 
+    mode = req.mode
+
+    # 默认值,three-mode 下分别填充
+    markdown_inline = ""
+    plan_summary: PlanSummary | None = None
+    errors: list[RenderError] = []
+    summary_html = ""
+    summary_skipped = False
+    summary_skip_reason: str | None = None
+    total_prompt = total_completion = total_cached = 0
+    duration = 0.0
+
     try:
-        result = await generate_diagrams(
-            text=text,
-            output_dir=None,
-            output_basename="figure",
-            config=GenerationConfig(
-                model=LLM_MODEL,
-                planner_model=PLANNER_MODEL,
-                max_concurrency=MAX_CONCURRENCY,
-                request_timeout=REQUEST_TIMEOUT,
-            ),
-        )
+        if mode == SummaryMode.diagrams:
+            (
+                markdown_inline,
+                plan_summary,
+                errors,
+                usage,
+                duration,
+            ) = await _run_diagrams(text)
+            total_prompt = usage.prompt_tokens
+            total_completion = usage.completion_tokens
+            total_cached = usage.cached_prompt_tokens
+
+        elif mode == SummaryMode.summary:
+            (
+                summary_html,
+                summary_skipped,
+                summary_skip_reason,
+                usage,
+                duration,
+            ) = await _run_summary(text)
+            total_prompt = usage.prompt_tokens
+            total_completion = usage.completion_tokens
+            total_cached = usage.cached_prompt_tokens
+
+        elif mode == SummaryMode.both:
+            # 并发两条管线;任一失败 → 整请求失败(简单语义,后续可改成 partial)
+            diagrams_task = asyncio.create_task(_run_diagrams(text))
+            summary_task = asyncio.create_task(_run_summary(text))
+            (
+                (markdown_inline, plan_summary, errors, d_usage, d_dur),
+                (summary_html, summary_skipped, summary_skip_reason, s_usage, s_dur),
+            ) = await asyncio.gather(diagrams_task, summary_task)
+            total_prompt = d_usage.prompt_tokens + s_usage.prompt_tokens
+            total_completion = d_usage.completion_tokens + s_usage.completion_tokens
+            total_cached = d_usage.cached_prompt_tokens + s_usage.cached_prompt_tokens
+            duration = max(d_dur, s_dur)  # 并发,取长板
+
+    except SummaryPlanningError as e:
+        logger.exception("summary planning failed")
+        raise HTTPException(status_code=502, detail=f"SummaryPlanningError: {e}") from e
     except PlanningError as e:
-        logger.exception("planning failed")
+        logger.exception("planning failed (mode=%s)", mode.value)
         raise HTTPException(status_code=502, detail=f"PlanningError: {e}") from e
     except TextToDiagramsError as e:
         logger.exception("pipeline failed")
@@ -197,39 +319,21 @@ async def generate(req: GenerateRequest) -> GenerateResponse:
         logger.exception("unexpected failure")
         raise HTTPException(status_code=500, detail=f"unexpected: {e}") from e
 
-    markdown_inline = inline_svgs_into_markdown(
-        markdown=result.markdown_content,
-        svgs=result.svgs,
-        errors=result.errors,
-    )
-
-    plan_summary = PlanSummary(
-        page_title=result.plan.page_title,
-        rationale=result.plan.rationale,
-        diagrams=[
-            DiagramSummary(
-                figure_idx=i + 1,
-                type=d.type.value,
-                title=d.title,
-                caption=d.caption,
-                anchor_kind=d.anchor.kind.value,
-                anchor_target=d.anchor.section_id or d.anchor.paragraph_id,
-            )
-            for i, d in enumerate(result.plan.diagrams)
-        ],
-    )
-
     return GenerateResponse(
+        mode=mode,
         markdown=markdown_inline,
         plan=plan_summary,
-        errors=result.errors,
+        errors=errors,
+        summary_html=summary_html,
+        summary_skipped=summary_skipped,
+        summary_skip_reason=summary_skip_reason,
         usage=UsageSummary(
-            prompt_tokens=result.usage.prompt_tokens,
-            completion_tokens=result.usage.completion_tokens,
-            cached_prompt_tokens=result.usage.cached_prompt_tokens,
-            total_tokens=result.usage.total_tokens,
+            prompt_tokens=total_prompt,
+            completion_tokens=total_completion,
+            cached_prompt_tokens=total_cached,
+            total_tokens=total_prompt + total_completion,
         ),
-        duration_seconds=result.duration_seconds,
+        duration_seconds=duration,
     )
 
 

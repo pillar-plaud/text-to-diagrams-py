@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>会议总结 · skill 替换决策</title>
+<style>
+:root {
+  /* 中性色 */
+  --bg-page: #f5f4ed;
+  --bg-card: #ffffff;
+  --bg-secondary: #ebeae0;
+  --text-primary: #1f1f1c;
+  --text-secondary: #5a574c;
+  --text-tertiary: #8a8678;
+  --border-tertiary: rgba(31, 31, 28, 0.12);
+  --border-secondary: rgba(31, 31, 28, 0.28);
+
+  /* 语义色(状态判断)*/
+  --positive-bg: #eaf3de;
+  --positive-text: #3b6d11;
+  --positive-border: #7aa84a;
+  --warning-bg: #faeeda;
+  --warning-text: #854f0b;
+  --warning-border: #ba7517;
+  --danger-bg: #fcebeb;
+  --danger-text: #a32d2d;
+  --danger-border: #d85a30;
+  --info-bg: #eef2f7;
+  --info-text: #1B365D;
+  --info-border: #1f4f8a;
+
+  /* 分类色(实体追踪)*/
+  --cat-1-bg: #ecebf8;
+  --cat-1-border: #7f77dd;
+  --cat-1-text: #48409c;
+  --cat-1-text-dark: #241e6b;
+  --cat-2-bg: #e1f5ee;
+  --cat-2-border: #1d9e75;
+  --cat-2-text: #0f6e56;
+  --cat-2-text-dark: #04342c;
+  --cat-3-bg: #faece7;
+  --cat-3-border: #d85a30;
+  --cat-3-text: #993c1d;
+  --cat-3-text-dark: #4a1b0c;
+  --cat-4-bg: #faeeda;
+  --cat-4-border: #ba7517;
+  --cat-4-text: #854f0b;
+  --cat-4-text-dark: #412402;
+
+  /* 字号 */
+  --fs-page-title: 20px;
+  --fs-block-title: 16px;
+  --fs-card-title: 14px;
+  --fs-body: 13px;
+  --fs-small: 12px;
+  --fs-label: 11px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: var(--fs-body);
+    line-height: 1.55;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .page-title {
+    font-size: var(--fs-page-title);
+    font-weight: 500;
+    margin: 0 0 4px;
+    color: var(--text-primary);
+    line-height: 1.3;
+  }
+  .page-subtitle {
+    font-size: var(--fs-body);
+    color: var(--text-secondary);
+    margin: 0 0 16px;
+  }
+
+  .verdict {
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .verdict-info { background: var(--info-bg); }
+  .verdict-positive { background: var(--positive-bg); }
+  .verdict-warning { background: var(--warning-bg); }
+  .verdict-danger { background: var(--danger-bg); }
+  .verdict-badge {
+    color: #fff;
+    font-size: var(--fs-label);
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    letter-spacing: 0.5px;
+    margin-top: 1px;
+  }
+  .verdict-badge-info { background: var(--info-text); }
+  .verdict-badge-positive { background: var(--positive-text); }
+  .verdict-badge-warning { background: var(--warning-text); }
+  .verdict-badge-danger { background: var(--danger-text); }
+  .verdict-body { flex: 1; min-width: 0; }
+  .verdict-title {
+    font-size: var(--fs-block-title);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .verdict-info .verdict-title { color: var(--info-text); }
+  .verdict-positive .verdict-title { color: var(--positive-text); }
+  .verdict-warning .verdict-title { color: var(--warning-text); }
+  .verdict-danger .verdict-title { color: var(--danger-text); }
+  .verdict-sub {
+    font-size: var(--fs-body);
+    margin-top: 4px;
+    opacity: 0.8;
+  }
+  .verdict-info .verdict-sub { color: var(--info-text); }
+  .verdict-positive .verdict-sub { color: var(--positive-text); }
+  .verdict-warning .verdict-sub { color: var(--warning-text); }
+  .verdict-danger .verdict-sub { color: var(--danger-text); }
+
+  .legend {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: var(--fs-small);
+    color: var(--text-secondary);
+    padding: 0 4px;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .panel {
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .panel-label {
+    font-size: var(--fs-label);
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .panel-title {
+    font-size: var(--fs-card-title);
+    font-weight: 500;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .panel-foot {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 0.5px solid var(--border-tertiary);
+    font-size: var(--fs-label);
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .body-grid { display: grid; gap: 14px; }
+  .body-grid-single { grid-template-columns: 1fr; }
+  .body-grid-two {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+  .body-grid .wide-block { grid-column: 1 / -1; }
+  @media (max-width: 600px) {
+    .body-grid-two { grid-template-columns: 1fr; }
+  }
+
+  .chain { display: flex; flex-direction: column; gap: 6px; }
+  .chain-item {
+    background: var(--bg-card);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: var(--fs-small);
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .chain-item-warn {
+    background: var(--warning-bg);
+    border: 0.5px solid var(--warning-border);
+    color: var(--warning-text);
+  }
+  .chain-arrow {
+    text-align: center;
+    color: var(--text-tertiary);
+    font-size: 14px;
+    line-height: 1;
+  }
+  .chain-num {
+    color: var(--text-tertiary);
+    flex-shrink: 0;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .option {
+    background: var(--bg-card);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: 8px;
+    padding: 12px;
+    position: relative;
+  }
+  .option-dim { opacity: 0.65; }
+  .option-win { border: 2px solid var(--danger-border); }
+  .win-badge {
+    position: absolute;
+    top: -10px;
+    right: 8px;
+    background: var(--danger-border);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+  }
+  .option-tag {
+    font-size: var(--fs-label);
+    color: var(--text-tertiary);
+    margin-bottom: 4px;
+  }
+  .option-name {
+    font-size: var(--fs-body);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .option-name-win { color: var(--danger-text); }
+  .option-name-dim { color: var(--text-secondary); }
+  .option-desc {
+    font-size: var(--fs-label);
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .info-note {
+    margin-top: 12px;
+    padding: 8px 10px;
+    background: var(--info-bg);
+    border-radius: 6px;
+    font-size: var(--fs-label);
+    color: var(--info-text);
+    line-height: 1.5;
+  }
+  .info-note strong { font-weight: 500; }
+
+  .pipeline {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    flex-wrap: nowrap;
+  }
+  .role-card {
+    flex: 1 1 0;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 12px;
+    position: relative;
+    min-width: 0;
+  }
+  .role-name {
+    font-size: var(--fs-label);
+    margin-bottom: 2px;
+  }
+  .role-action {
+    font-size: var(--fs-body);
+    font-weight: 500;
+  }
+  .role-note {
+    font-size: var(--fs-label);
+    margin-top: 2px;
+  }
+  .pipeline-arrow {
+    flex: 0 0 24px;
+    text-align: center;
+    color: var(--text-tertiary);
+    font-size: 16px;
+    align-self: center;
+  }
+  .block-badge {
+    position: absolute;
+    top: -8px;
+    right: 8px;
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 0.5px solid var(--warning-border);
+  }
+  @media (max-width: 600px) {
+    .pipeline { flex-direction: column; }
+    .role-card { border-radius: 8px; }
+    .pipeline-arrow { transform: rotate(90deg); }
+  }
+
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    position: relative;
+    padding-top: 14px;
+  }
+  .timeline-phase {
+    position: relative;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-tertiary);
+  }
+  .timeline-phase-focal { border-top: 2px solid var(--info-border); }
+  .timeline-dot {
+    position: absolute;
+    top: -6px;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--text-tertiary);
+  }
+  .timeline-phase-focal .timeline-dot { background: var(--info-border); }
+  .timeline-date {
+    font-size: var(--fs-label);
+    color: var(--text-tertiary);
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .timeline-label {
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .timeline-detail {
+    font-size: var(--fs-label);
+    color: var(--text-secondary);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .metric-item {
+    background: var(--bg-card);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .metric-label {
+    font-size: var(--fs-label);
+    color: var(--text-tertiary);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .metric-value {
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .metric-value-positive { color: var(--positive-text); }
+  .metric-value-warning { color: var(--warning-text); }
+  .metric-value-danger { color: var(--danger-text); }
+  .metric-value-neutral { color: var(--text-primary); }
+  .metric-sub {
+    font-size: var(--fs-label);
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .deferred {
+    border: 0.5px dashed var(--border-secondary);
+    border-radius: 12px;
+    padding: 12px 16px;
+    opacity: 0.85;
+  }
+  .deferred-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .deferred-tag {
+    background: var(--bg-secondary);
+    color: var(--text-tertiary);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+  }
+  .deferred-title {
+    font-size: var(--fs-body);
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  .deferred-body {
+    font-size: var(--fs-small);
+    color: var(--text-tertiary);
+    line-height: 1.6;
+    margin-top: 6px;
+  }
+
+  .actions {
+    background: var(--bg-card);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+  }
+  .owner-block { padding-top: 10px; }
+  .owner-name {
+    font-size: var(--fs-small);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .todo-list { display: flex; flex-direction: column; gap: 8px; }
+  .todo-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: var(--fs-small);
+    line-height: 1.5;
+  }
+  .todo-box { color: var(--text-tertiary); flex-shrink: 0; }
+  .todo-deadline { color: var(--text-tertiary); font-size: var(--fs-label); }
+
+</style>
+</head>
+<body>
+<div class="container">
+<h1 class="page-title">会议总结 · skill 替换决策</h1>
+<p class="page-subtitle">明天 showcase 前完成图表生成 skill 替换</p>
+<div class="verdict verdict-info"><div class="verdict-badge verdict-badge-info">DECISION</div><div class="verdict-body"><div class="verdict-title">明天 showcase 前,把更好看的 timeline skill 替换上线</div><div class="verdict-sub">先换更好的,再迭代更合适的 · 不追求架构洁癖</div></div></div>
+<div class="legend"><span class="legend-item"><span class="legend-dot" style="background: #d85a30;"></span>Pillar Liang</span><span class="legend-item"><span class="legend-dot" style="background: #1d9e75;"></span>嘉豪</span><span class="legend-item"><span class="legend-dot" style="background: #ba7517;"></span>上进</span></div>
+<div class="body-grid body-grid-two">
+<div class="panel narrow-block"><div class="panel-label">诊断 · 文字密度失控</div><div class="panel-title">图能看,但 timeline 上字太多</div><div class="chain"><div class="chain-item"><span class="chain-num">①</span><span>原始 query 抽取的文字过多</span></div><div class="chain-arrow">↓</div><div class="chain-item"><span class="chain-num">②</span><span>系统截取后塞进图表</span></div><div class="chain-arrow">↓</div><div class="chain-item chain-item-warn"><span class="chain-num">③</span><span>timeline 视觉拥挤</span></div></div><div class="panel-foot">本质是 prompt/抽取策略问题</div></div>
+<div class="panel narrow-block"><div class="panel-label">取舍</div><div class="options"><div class="option option-dim"><div class="option-tag">方案 A</div><div class="option-name option-name-dim">嘉豪原 chart skill</div><div class="option-desc">✓ 已在系统内<br>✗ 视觉效果偏弱</div></div><div class="option option-win"><div class="win-badge">WIN</div><div class="option-tag">方案 B</div><div class="option-name option-name-win">Pillar/Peter 新版本</div><div class="option-desc">✓ 接近周晋预期<br>✓ 与 CC 结构兼容</div></div></div><div class="info-note"><strong>说明:</strong> 差异点主要在 reference 与 template 引用</div></div>
+<div class="panel wide-block"><div class="panel-label">执行链路</div><div class="pipeline"><div class="role-card" style="background:#faece7;border-left:3px solid #d85a30;"><div class="role-name" style="color:#993c1d;">Pillar Liang</div><div class="role-action" style="color:#4a1b0c;">提供 skill 文件</div></div><div class="pipeline-arrow">→</div><div class="role-card" style="background:#e1f5ee;border-left:3px solid #1d9e75;"><div class="role-name" style="color:#0f6e56;">嘉豪</div><div class="role-action" style="color:#04342c;">拉群+确认适配</div></div><div class="pipeline-arrow">→</div><div class="role-card" style="background:#faeeda;border-left:3px solid #ba7517;"><span class="block-badge">阻塞点</span><div class="role-name" style="color:#854f0b;">上进</div><div class="role-action" style="color:#412402;">替换 system id</div><div class="role-note" style="color:#854f0b;">嘉豪上不了</div></div></div></div>
+</div>
+<div class="deferred"><div class="deferred-head"><span class="deferred-tag">DEFERRED</span><span class="deferred-title">YAML 子文件是否必要</span></div><div class="deferred-body">嘉豪倾向可内联进 skill 主体</div></div>
+<div class="actions"><div class="panel-label" style="margin-bottom: 12px;">行动项 · 按 owner 分组</div><div class="actions-grid"><div class="owner-block" style="border-top:2px solid #ba7517;"><div class="owner-name" style="color:#854f0b;">@上进</div><div class="todo-list"><div class="todo-item"><span class="todo-box">☐</span><span>替换 system id 中的 skill</span></div></div></div><div class="owner-block" style="border-top:2px solid #1d9e75;"><div class="owner-name" style="color:#0f6e56;">@嘉豪</div><div class="todo-list"><div class="todo-item"><span class="todo-box">☐</span><span>拉群+发系统 skill 结构给 Pillar</span></div><div class="todo-item"><span class="todo-box">☐</span><span>后续与上进讨论 YAML</span></div></div></div><div class="owner-block" style="border-top:2px solid #d85a30;"><div class="owner-name" style="color:#993c1d;">@Pillar Liang</div><div class="todo-list"><div class="todo-item"><span class="todo-box">☐</span><span>分享 text-to-chart skill 文件</span></div></div></div></div></div>
+</div>
+</body>
+</html>

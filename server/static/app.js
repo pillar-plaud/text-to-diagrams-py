@@ -23,11 +23,17 @@
     charCount: $("#char-count"),
     stats: $("#stats"),
     toast: $("#toast"),
+    modeSwitch: document.querySelector(".mode-switch"),
   };
 
   let lastMarkdown = "";
   let inFlight = false;
   let toastTimer = null;
+  // mode 持久化到 localStorage,刷新保留用户选择
+  let currentMode = (() => {
+    const v = localStorage.getItem("t2d-mode");
+    return v === "summary" || v === "both" ? v : "diagrams";
+  })();
 
   const md = window.markdownit({
     html: true,        // 关键:让 <svg> 块原样输出
@@ -108,12 +114,38 @@
     els.btnCopyMd.disabled = true;
   }
 
+  // 把一段 standalone HTML 装进 srcdoc iframe,并按内容高度自适应
+  function makeSummaryFrame(html) {
+    const frame = document.createElement("iframe");
+    frame.className = "summary-frame";
+    // sandbox 允许同源(以便我们读 contentDocument 调高度),但禁脚本/表单
+    frame.setAttribute("sandbox", "allow-same-origin");
+    frame.setAttribute("title", "总结图");
+    frame.style.height = "400px"; // 占位,下面会改
+    frame.srcdoc = html;
+    frame.addEventListener("load", () => {
+      try {
+        const doc = frame.contentDocument;
+        if (!doc) return;
+        const h = Math.max(
+          doc.documentElement.scrollHeight,
+          doc.body.scrollHeight
+        );
+        // 加 4px 防止滚动条
+        frame.style.height = h + 4 + "px";
+      } catch (_) {
+        /* cross-origin 报错就保持默认 */
+      }
+    });
+    return frame;
+  }
+
   function renderResult(data) {
     els.preview.classList.remove("is-loading");
+    const mode = data.mode || "diagrams";
     lastMarkdown = data.markdown || "";
 
-    // 渲染 markdown(SVG 已被后端内联)
-    els.preview.innerHTML = md.render(lastMarkdown);
+    els.preview.innerHTML = "";
 
     // 单图失败提示(顶部红框)
     if (Array.isArray(data.errors) && data.errors.length) {
@@ -128,19 +160,64 @@
         .map((e) => `#${e.figure_idx} ${e.diagram_type}: ${e.error}`)
         .join("\n");
       wrap.append(title, detail);
-      els.preview.prepend(wrap);
+      els.preview.append(wrap);
+    }
+
+    // 总结图(both 模式时放在最上面,先看结论)
+    if (mode === "summary" || mode === "both") {
+      const section = document.createElement("section");
+      section.className = "dual-section";
+      if (mode === "both") {
+        const title = document.createElement("div");
+        title.className = "dual-section-title";
+        title.textContent = "总结图 · 一图看完";
+        section.append(title);
+      }
+      if (data.summary_skipped) {
+        const note = document.createElement("div");
+        note.className = "summary-skip";
+        const reason = data.summary_skip_reason || "文本不含明确结论";
+        note.innerHTML =
+          `<strong>已跳过总结图。</strong> ${escapeHtml(reason)}` +
+          (mode === "both" ? "" : "(可改回 <em>分点配图</em> 模式继续)");
+        section.append(note);
+      } else if (data.summary_html) {
+        section.append(makeSummaryFrame(data.summary_html));
+      }
+      els.preview.append(section);
+    }
+
+    // 分点配图(both 模式时排在总结图下)
+    if (mode === "diagrams" || mode === "both") {
+      const section = document.createElement("section");
+      section.className = "dual-section";
+      if (mode === "both") {
+        const title = document.createElement("div");
+        title.className = "dual-section-title";
+        title.textContent = "分点配图 · 原文 + 内联 SVG";
+        section.append(title);
+      }
+      const md_root = document.createElement("div");
+      md_root.innerHTML = md.render(lastMarkdown);
+      section.append(md_root);
+      els.preview.append(section);
     }
 
     // 状态栏
     const u = data.usage || {};
     const dCount = (data.plan && data.plan.diagrams && data.plan.diagrams.length) || 0;
+    const summaryFlag = (mode === "summary" || mode === "both")
+      ? `<span>${data.summary_skipped ? "总结图 跳过" : "总结图 ✓"}</span>` : "";
     els.stats.innerHTML =
-      `<span><strong>${dCount}</strong> 张图</span>` +
+      `<span>模式 <strong>${mode}</strong></span>` +
+      (mode !== "summary" ? `<span><strong>${dCount}</strong> 张图</span>` : "") +
+      summaryFlag +
       `<span>tokens <strong>${fmtNum(u.total_tokens)}</strong> ` +
       `(prompt ${fmtNum(u.prompt_tokens)}, completion ${fmtNum(u.completion_tokens)}, ` +
       `cached ${fmtNum(u.cached_prompt_tokens)})</span>` +
       `<span>${(data.duration_seconds || 0).toFixed(1)}s</span>`;
 
+    // 复制 markdown 仅在有 markdown 时启用(diagrams / both)
     els.btnCopyMd.disabled = !lastMarkdown;
   }
 
@@ -164,7 +241,7 @@
       resp = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
+        body: JSON.stringify({ text, mode: currentMode }),
       });
     } catch (err) {
       setBusy(false);
@@ -227,6 +304,27 @@
   els.btnClear.addEventListener("click", clearInput);
   els.btnCopyMd.addEventListener("click", copyMarkdown);
   els.input.addEventListener("input", updateCharCount);
+
+  // 模式切换
+  function applyModeUI() {
+    if (!els.modeSwitch) return;
+    els.modeSwitch.querySelectorAll(".mode-opt").forEach((b) => {
+      b.classList.toggle("is-on", b.dataset.mode === currentMode);
+    });
+  }
+  if (els.modeSwitch) {
+    els.modeSwitch.addEventListener("click", (e) => {
+      const btn = e.target.closest(".mode-opt");
+      if (!btn) return;
+      const m = btn.dataset.mode;
+      if (m && m !== currentMode) {
+        currentMode = m;
+        localStorage.setItem("t2d-mode", m);
+        applyModeUI();
+      }
+    });
+  }
+  applyModeUI();
 
   // Cmd/Ctrl + Enter 触发生成
   els.input.addEventListener("keydown", (e) => {

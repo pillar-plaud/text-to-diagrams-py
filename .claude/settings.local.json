@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "Bash(python -c \"from text_to_diagrams import generate_diagrams, generate_diagrams_sync; from text_to_diagrams.pipeline import run_pipeline; from text_to_diagrams.llm.client import LLMClient; print\\('imports ok'\\); import inspect; print\\('generate_diagrams params:', list\\(inspect.signature\\(generate_diagrams\\).parameters.keys\\(\\)\\)\\); print\\('LLMClient params:', list\\(inspect.signature\\(LLMClient.__init__\\).parameters.keys\\(\\)\\)\\)\")",
-      "Bash(python -c ' *)"
+      "Bash(python -c ' *)",
+      "Bash(uv run *)"
     ]
   }
 }

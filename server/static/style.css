@@ -114,6 +114,68 @@ body {
 .pane-tools {
   display: flex;
   gap: 8px;
+  align-items: center;
+}
+
+/* ---------- 模式切换(segmented control)---------- */
+.mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-pane);
+  margin-right: 4px;
+}
+.mode-opt {
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 5px 12px;
+  font-size: 12px;
+  border-radius: 0;
+  border-right: 1px solid var(--border-strong);
+}
+.mode-opt:last-child { border-right: 0; }
+.mode-opt:hover:not(.is-on) {
+  background: var(--bg-elev);
+  color: var(--ink);
+}
+.mode-opt.is-on {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 500;
+}
+
+/* ---------- 总结图 iframe ---------- */
+.summary-frame {
+  width: 100%;
+  border: 0;
+  display: block;
+  background: #f5f4ed;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  /* 高度由 JS 根据 contentDocument 动态设置 */
+}
+.summary-skip {
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-elev);
+  color: var(--ink-soft);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  font-size: 13px;
+  margin: 16px 0;
+}
+.summary-skip strong { color: var(--ink); }
+.dual-section {
+  margin: 0 0 24px;
+}
+.dual-section-title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin: 0 0 8px;
+  font-weight: 600;
 }
 .pane-foot {
   flex: 0 0 auto;
