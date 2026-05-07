@@ -275,11 +275,30 @@
   async function copyMarkdown() {
     if (!lastMarkdown) return;
     try {
-      await navigator.clipboard.writeText(lastMarkdown);
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(lastMarkdown);
+      } else {
+        fallbackCopy(lastMarkdown);
+      }
       showToast("markdown 已复制(含内联 SVG)");
     } catch (err) {
       showToast("复制失败:" + err);
     }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-9999px";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    if (!ok) throw new Error("execCommand copy 返回 false");
   }
 
   function loadSample() {

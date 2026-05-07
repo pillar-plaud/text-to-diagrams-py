@@ -86,15 +86,14 @@ from text_to_diagrams.web_inline import inline_svgs_into_markdown  # noqa: E402
 # ------------------------ 配置(代码常量,要改请直接编辑这里)------------------------
 
 # LLM 模型名(用于 7 种 LLM 类型 renderer:architecture / flowchart / sequence / er /
-# state-machine / venn / quadrant)。这条 path 是 N 次并发调用 + token 大头,优先选 flash。
-# 选 gemini-3-flash-preview 而非 -lite:lite 在 SVG 改写(text/rect 微调)上常欠火候。
-LLM_MODEL = "gemini-3-flash-preview"
+# state-machine / venn / quadrant)。这条 path 是 N 次并发调用。
+# 历史上跑过 gemini-3-flash-preview,但在几何密集图(尤其 state-machine)上会触发 4px/focal
+# 重试,叠加 retry 单图耗时 ~350s 撞 REQUEST_TIMEOUT;统一切到 gpt-5.5 减少几何重试。
+LLM_MODEL = "gpt-5.5"
 
 # planner 用的模型(整次调用 1 次,产出 Plan 结构化 JSON)。
-# 选 gpt-5.5(reasoning 模型,内部 reasoning_tokens 思考)而非 flash:
-# planner 要输出深嵌套 schema(TreeContent / SwimlaneContent / BarChartContent 等),
-# flash 实测会产 {} 或 [null, null, ...] 这类幻觉;reasoning 模型在 structured output 上极稳。
-# 代价:planner 单次调用慢一些(~10~30s),但只 1 次,renderer 那 N 次仍走 flash 不受影响。
+# 与 renderer 同模型;reasoning 模型在 structured output(TreeContent / SwimlaneContent /
+# BarChartContent 这类深嵌套 schema)上稳。
 PLANNER_MODEL = "gpt-5.5"
 
 # LLM 路径并发上限(asyncio.Semaphore)
